@@ -1,0 +1,1592 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Post &amp; DHL Porto — offline Deutsche Post &amp; DHL size and weight rate finder for Germany (Standardbrief to Paket 31.5 kg).">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Post &amp; DHL Porto (DE)">
+  <meta property="og:description" content="Match mm dimensions and gram weight to exact Deutsche Post &amp; DHL domestic postage tiers cleanly offline.">
+  <title>Post &amp; DHL Porto</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #efece2;
+  --ink: #252b26;
+  --muted: #5a635b;
+  --accent: #2c5040;
+  --accent-ink: #ffffff;
+  --kraft: #8a4b08;
+  --kraft-bg: #f6ede0;
+  --line: #ddd9cc;
+  --danger: #8f2d2d;
+  --danger-bg: #faecec;
+  --radius: 14px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+* { box-sizing: border-box }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(14px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+main {
+  width: min(100%, 44rem);
+  min-width: 0;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.brand {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.title-row strong {
+  font-size: 1.08rem;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.region-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  background: var(--kraft-bg);
+  color: var(--kraft);
+  border: 1px solid #e4cfb0;
+}
+#version {
+  font-size: .8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+}
+.author-tag { opacity: .82 }
+.head-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  color: inherit;
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-decoration: none;
+}
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: .95rem;
+  border-color: var(--line);
+  background: var(--surface);
+}
+#help {
+  font-weight: 700;
+  border-color: var(--line);
+  background: var(--surface);
+}
+button:active { filter: brightness(.92) }
+:focus-visible { outline: 3px solid #246454; outline-offset: 2px }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--danger-bg);
+  color: var(--danger);
+  border: 1px solid #e5b8b8;
+}
+.error-banner[hidden] { display: none }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 10px;
+}
+
+/* Result Hero Card */
+.result-card {
+  border-left: 4px solid var(--accent);
+}
+.result-card.is-empty {
+  border-left-color: var(--danger);
+}
+.result-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.result-meta {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.eyebrow {
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+#bestName {
+  margin: 0;
+  font-size: clamp(1.22rem, 3.6vw, 1.5rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.price-box {
+  flex: 0 0 auto;
+  text-align: right;
+}
+#bestPrice {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.5rem, 5vw, 2.05rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.specs-line {
+  font-size: .92rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 24px;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 600;
+  background: var(--surface-alt);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.pill.is-tracked {
+  background: #e6f0eb;
+  color: var(--accent);
+  border-color: #bfd4c9;
+}
+.pill.is-buwa {
+  background: var(--kraft-bg);
+  color: var(--kraft);
+  border-color: #e4cfb0;
+}
+.pill.is-warn {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: #e5b8b8;
+}
+.headroom-line {
+  font-size: .84rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  min-height: 1.25em;
+}
+.result-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.primary-btn {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  flex: 1 1 12rem;
+}
+
+/* Inputs Card */
+.dims-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 560px) {
+  .dims-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.field-label {
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.field input {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: 8px 10px;
+  border: 1px solid #c9c4b5;
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--ink);
+  font: 600 1.05rem/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.field input:focus {
+  border-color: var(--accent);
+}
+.presets-wrap {
+  display: grid;
+  gap: 6px;
+}
+.presets-label {
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.presets-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  min-height: 38px;
+  padding: 6px 10px;
+  font-size: .85rem;
+  font-weight: 500;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.chip.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+@media (max-width: 560px) {
+  .chip { min-height: 44px }
+}
+.filters-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+.toggle-btn {
+  font-size: .86rem;
+  font-weight: 500;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 8px 11px;
+}
+.toggle-btn[aria-pressed="true"] {
+  background: #e6f0eb;
+  color: var(--accent);
+  border-color: #9ec0b0;
+  font-weight: 600;
+}
+.reset-group {
+  margin-inline-start: auto;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.ghost-btn {
+  font-size: .86rem;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.undo-btn {
+  font-size: .86rem;
+  background: var(--kraft-bg);
+  border: 1px solid #e4cfb0;
+  color: var(--kraft);
+  font-weight: 600;
+}
+.undo-btn[hidden] { display: none }
+
+/* Tiers List */
+.tiers-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tiers-header h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.dims-pill {
+  font-size: .82rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  background: var(--surface-alt);
+  padding: 3px 8px;
+  border-radius: 8px;
+}
+.tier-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.tier-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.tier-item.is-best {
+  background: #f2f7f4;
+  border-color: #9ec0b0;
+}
+.tier-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.tier-title {
+  font-weight: 600;
+  font-size: .95rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tier-sub {
+  font-size: .82rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.tier-price {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.muted-list .tier-item {
+  background: #f8f6f0;
+  color: var(--muted);
+}
+.tier-reason {
+  color: var(--danger);
+  font-size: .8rem;
+  font-weight: 500;
+}
+
+#otherTiers summary {
+  padding-block: 8px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.disclaimer {
+  margin: 0 2px;
+  font-size: .8rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+/* Dialog / Help */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: .96rem }
+p { margin-top: .25rem }
+.help-section p { font-size: .92rem; line-height: 1.5 }
+.help-disclaimer {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  font-size: .84rem;
+  color: var(--muted);
+}
+#offline { display: block; margin-top: 1rem; text-align: center }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--surface-alt); overflow-wrap: anywhere }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--surface-alt); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .94rem;
+  max-width: min(92vw, 24rem);
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <div class="title-row">
+          <strong data-text="appTitle">Post &amp; DHL Porto</strong>
+          <span class="region-tag" dir="ltr">DE</span>
+        </div>
+        <small id="version" dir="ltr"></small>
+      </div>
+      <div class="head-controls">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <span id="errorText" data-text="runtimeError">Unexpected error occurred.</span>
+      <button id="recoverBtn" type="button" data-text="recoverAction">Reset &amp; reload</button>
+    </div>
+
+    <section class="card result-card" aria-live="polite">
+      <div class="result-top">
+        <div class="result-meta">
+          <span class="eyebrow" data-text="bestMatchLabel">Cheapest match (DE domestic)</span>
+          <h1 id="bestName">Standardbrief</h1>
+        </div>
+        <div class="price-box">
+          <output id="bestPrice" dir="ltr">0,95 €</output>
+        </div>
+      </div>
+      <div id="bestSpecs" class="specs-line" dir="ltr">Max. 235 × 125 × 5 mm · ≤ 20 g</div>
+      <div id="bestBadges" class="badge-row"></div>
+      <div id="bestHeadroom" class="headroom-line"></div>
+      <div class="result-actions">
+        <button id="shareResult" type="button" class="primary-btn" data-text="shareResult">Copy / share rate</button>
+      </div>
+    </section>
+
+    <section class="card input-card" aria-labelledby="dimsHeading">
+      <h2 id="dimsHeading" class="sr-only" data-text="dimsHeading">Dimensions and weight</h2>
+      <div class="dims-grid">
+        <label class="field" for="len">
+          <span class="field-label" data-text="labelLength">Length (mm)</span>
+          <input id="len" type="number" inputmode="decimal" min="1" max="3000" step="1" value="220">
+        </label>
+        <label class="field" for="wid">
+          <span class="field-label" data-text="labelWidth">Width (mm)</span>
+          <input id="wid" type="number" inputmode="decimal" min="1" max="3000" step="1" value="110">
+        </label>
+        <label class="field" for="hei">
+          <span class="field-label" data-text="labelHeight">Height (mm)</span>
+          <input id="hei" type="number" inputmode="decimal" min="0.1" max="3000" step="0.5" value="4">
+        </label>
+        <label class="field" for="wt">
+          <span class="field-label" data-text="labelWeight">Weight (g)</span>
+          <input id="wt" type="number" inputmode="decimal" min="1" max="50000" step="1" value="18">
+        </label>
+      </div>
+
+      <div class="presets-wrap">
+        <span class="presets-label" data-text="presetsLabel">Quick formats</span>
+        <div class="presets-row" role="group" aria-label="Quick formats">
+          <button id="presetLang" type="button" class="chip" data-preset="lang">DIN Lang</button>
+          <button id="presetC5" type="button" class="chip" data-preset="c5">DIN C5</button>
+          <button id="presetC4" type="button" class="chip" data-preset="c4">DIN C4</button>
+          <button id="presetPackS" type="button" class="chip" data-preset="packs" data-text="presetPackS">Päckchen S</button>
+          <button id="presetPaket5" type="button" class="chip" data-preset="paket5" data-text="presetPaket5">Paket 5 kg</button>
+        </div>
+      </div>
+
+      <div class="filters-row">
+        <button id="toggleBuwa" type="button" class="toggle-btn" aria-pressed="true" data-text="filterBuwa">Include Warensendung (BüWa)</button>
+        <button id="toggleTracked" type="button" class="toggle-btn" aria-pressed="false" data-text="filterTracked">Tracked &amp; insured only</button>
+        <div class="reset-group">
+          <button id="reset" type="button" class="ghost-btn" data-text="clear">Reset</button>
+          <button id="undoReset" type="button" class="undo-btn" hidden data-text="undo">Undo</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card tiers-card" aria-labelledby="tiersHeading">
+      <div class="tiers-header">
+        <h2 id="tiersHeading" data-text="matchingTitle">Matching tiers</h2>
+        <span id="normalizedDims" class="dims-pill" dir="ltr">220 × 110 × 4 mm · 18 g</span>
+      </div>
+      <ul id="matchingList" class="tier-list"></ul>
+      <details id="otherTiers">
+        <summary><span data-text="excludedTitle">Why smaller or other tiers do not apply</span> (<span id="excludedCount">0</span>)</summary>
+        <ul id="excludedList" class="tier-list muted-list"></ul>
+      </details>
+    </section>
+
+    <p class="disclaimer" data-text="disclaimer"></p>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <section class="help-section">
+      <h3 data-text="helpScopeTitle">Applicable region &amp; tariffs</h3>
+      <p data-text="helpScopeBody"></p>
+      <h3 data-text="helpHowTitle">How matching works</h3>
+      <p data-text="helpHowBody"></p>
+      <h3 data-text="helpNotesTitle">Important distinctions</h3>
+      <p data-text="helpNotesBody"></p>
+      <p class="help-disclaimer" data-text="disclaimer"></p>
+    </section>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=de-pfand-porto&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// Class (A) hard region-locked app (DE): Beta exemption supports German (de) + English (en).
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "Post & DHL Porto",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "runtimeError": "Something went wrong.",
+    "recoverAction": "Reset & reload",
+    "bestMatchLabel": "Cheapest match (DE domestic)",
+    "noMatchTitle": "No standard national tier",
+    "noMatchPrice": "—",
+    "noMatchSpecs": "Check minimum dimensions or bulky-goods (Sperrgut) rules.",
+    "shareResult": "Copy / share rate",
+    "dimsHeading": "Dimensions and weight",
+    "labelLength": "Length (mm)",
+    "labelWidth": "Width (mm)",
+    "labelHeight": "Height (mm)",
+    "labelWeight": "Weight (g)",
+    "presetsLabel": "Quick formats",
+    "presetPackS": "Päckchen S",
+    "presetPaket5": "Paket 5 kg",
+    "filterBuwa": "Include Warensendung (BüWa)",
+    "filterTracked": "Tracked & insured only",
+    "clear": "Reset",
+    "undo": "Undo",
+    "matchingTitle": "Matching tiers",
+    "excludedTitle": "Why other tiers do not apply",
+    "noMatchingList": "No domestic tier matches the current dimensions, weight, or filters.",
+    "badgeBest": "Best price",
+    "badgeTracked": "Tracking + 500 € insured",
+    "badgeUntracked": "No tracking",
+    "badgeBuwa": "Goods / books only",
+    "badgeOnlineOnly": "Online label only",
+    "badgeRotated": "Auto-rotated L ≥ B ≥ H",
+    "headroomPrefix": "Margin left: ",
+    "headroomNone": "At exact tier limit",
+    "reasonInvalid": "Enter positive dimensions and weight",
+    "reasonTooSmall": "Below minimum size",
+    "reasonTooBigL": "Length > {max} mm",
+    "reasonTooBigB": "Width > {max} mm",
+    "reasonTooBigH": "Height > {max} mm",
+    "reasonTooHeavy": "Weight > {max} g",
+    "reasonRatio": "Requires Length ≥ 1.4 × Width",
+    "reasonNoBuwa": "Warensendung filter off",
+    "reasonNotTracked": "No tracking / insurance",
+    "copiedToast": "Rate summary copied",
+    "copyFallbackToast": "Select and copy from summary",
+    "resetToast": "Reset to DIN Lang",
+    "undoToast": "Restored previous dimensions",
+    "shareTitle": "Post & DHL Porto (DE)",
+    "disclaimer": "For local reference only (Germany domestic tariffs 2025/2026, no warranty). Not legally binding — official Deutsche Post / DHL terms and price lists apply.",
+    "helpScopeTitle": "Applicable region & tariffs",
+    "helpScopeBody": "This tool applies exclusively to domestic shipping inside Germany (DE) using Deutsche Post Brief / Warensendung and DHL Päckchen / Paket tariffs (2025/2026, including Warensendung 2,70 € since July 2025). International, Express, and bulky-goods (Sperrgut) surcharges are not included.",
+    "helpHowTitle": "How matching works",
+    "helpHowBody": "Enter **length, width, height in mm** and **weight in g** (or tap a quick preset). Dimensions are automatically ordered L ≥ B ≥ H so orientation never causes a false mismatch. Standardbrief and Kompaktbrief also enforce **L ≥ 1.4 × W** per Deutsche Post rules.",
+    "helpNotesTitle": "Important distinctions",
+    "helpNotesBody": "**Warensendung (BüWa)** is cheaper than Maxibrief up to 1,000 g (and goes up to 2,000 g for 3,55 €), but is strictly for goods/books without personal letters and takes ~4 business days. **DHL Paket bis 2 kg (6,19 €)** is online-only; all DHL Pakete include tracking and up to 500 € liability.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "otherApps": "Explore other tools by TaiOne ↗",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "de": {
+    "name": "Deutsch",
+    "appTitle": "Post & DHL Porto",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "runtimeError": "Ein unerwarteter Fehler ist aufgetreten.",
+    "recoverAction": "Zurücksetzen & neu laden",
+    "bestMatchLabel": "Günstigster Tarif (DE Inland)",
+    "noMatchTitle": "Kein Standard-Inlandstarif",
+    "noMatchPrice": "—",
+    "noMatchSpecs": "Mindestmaße oder Sperrgut-Regeln prüfen.",
+    "shareResult": "Ergebnis kopieren / teilen",
+    "dimsHeading": "Maße und Gewicht",
+    "labelLength": "Länge (mm)",
+    "labelWidth": "Breite (mm)",
+    "labelHeight": "Höhe (mm)",
+    "labelWeight": "Gewicht (g)",
+    "presetsLabel": "Schnellformate",
+    "presetPackS": "Päckchen S",
+    "presetPaket5": "Paket 5 kg",
+    "filterBuwa": "Warensendung (BüWa) einbeziehen",
+    "filterTracked": "Nur mit Sendungsverfolgung",
+    "clear": "Zurücksetzen",
+    "undo": "Rückgängig",
+    "matchingTitle": "Passende Tarife",
+    "excludedTitle": "Warum andere Tarife nicht passen",
+    "noMatchingList": "Kein Inlandstarif passt zu diesen Maßen, dem Gewicht oder den Filtern.",
+    "badgeBest": "Günstigster",
+    "badgeTracked": "Tracking + 500 € Haftung",
+    "badgeUntracked": "Ohne Tracking",
+    "badgeBuwa": "Nur Waren / Bücher",
+    "badgeOnlineOnly": "Nur Online-Frankierung",
+    "badgeRotated": "Auto-gedreht L ≥ B ≥ H",
+    "headroomPrefix": "Noch frei: ",
+    "headroomNone": "Exakt am Tariflimit",
+    "reasonInvalid": "Positive Maße und Gewicht eingeben",
+    "reasonTooSmall": "Mindestmaß unterschritten",
+    "reasonTooBigL": "Länge > {max} mm",
+    "reasonTooBigB": "Breite > {max} mm",
+    "reasonTooBigH": "Höhe > {max} mm",
+    "reasonTooHeavy": "Gewicht > {max} g",
+    "reasonRatio": "Erfordert Länge ≥ 1,4 × Breite",
+    "reasonNoBuwa": "Warensendung ausgeblendet",
+    "reasonNotTracked": "Ohne Sendungsverfolgung",
+    "copiedToast": "Porto-Ergebnis kopiert",
+    "copyFallbackToast": "Ergebnis oben markieren und kopieren",
+    "resetToast": "Auf DIN Lang zurückgesetzt",
+    "undoToast": "Vorherige Maße wiederhergestellt",
+    "shareTitle": "Post & DHL Porto (DE)",
+    "disclaimer": "Nur zur lokalen Orientierung (Inlandstarife DE Stand 2025/2026, ohne Gewähr). Keine rechtsverbindliche Auskunft – maßgeblich sind die aktuellen Preislisten & AGB der Deutschen Post / DHL.",
+    "helpScopeTitle": "Geltungsbereich & Tarifstand",
+    "helpScopeBody": "Dieses Tool gilt ausschließlich für den nationalen Versand innerhalb Deutschlands (DE) mit Deutsche Post Brief / Warensendung sowie DHL Päckchen / Paket (Tarifstand 2025/2026, inkl. Warensendung 2,70 € seit 01.07.2025). Ausland, Express und Sperrgut sind nicht enthalten.",
+    "helpHowTitle": "So funktioniert die Zuordnung",
+    "helpHowBody": "Gib **Länge, Breite, Höhe in mm** sowie **Gewicht in g** ein (oder wähle ein Schnellformat). Die Maße werden automatisch als L ≥ B ≥ H sortiert. Bei Standard- und Kompaktbrief wird zudem **L ≥ 1,4 × B** gemäß Deutscher Post geprüft.",
+    "helpNotesTitle": "Wichtige Hinweise",
+    "helpNotesBody": "**Warensendung (BüWa)** ist bis 1.000 g günstiger als der Maxibrief (und bis 2.000 g für 3,55 € möglich), gilt aber nur für Waren/Bücher ohne persönliche Briefe (ca. 4 Werktage). **DHL Paket bis 2 kg (6,19 €)** ist ein reines Online-Produkt; alle DHL Pakete enthalten Sendungsverfolgung und Haftung bis 500 €.",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "otherApps": "Weitere Tools von TaiOne entdecken ↗",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Official Deutsche Post & DHL National (Germany) tariffs (Stand 2025/2026)
+const TIERS = [
+  {
+    id: 'standardbrief',
+    name: { en: 'Standardbrief', de: 'Standardbrief' },
+    carrier: 'Deutsche Post',
+    priceCents: 95,
+    min: [140, 90, 0.1],
+    max: [235, 125, 5],
+    maxWeightG: 20,
+    minRatioLB: 1.4,
+    tracked: false,
+    buwa: false,
+    onlineOnly: false
+  },
+  {
+    id: 'kompaktbrief',
+    name: { en: 'Kompaktbrief', de: 'Kompaktbrief' },
+    carrier: 'Deutsche Post',
+    priceCents: 110,
+    min: [100, 70, 0.1],
+    max: [235, 125, 10],
+    maxWeightG: 50,
+    minRatioLB: 1.4,
+    tracked: false,
+    buwa: false,
+    onlineOnly: false
+  },
+  {
+    id: 'grossbrief',
+    name: { en: 'Großbrief', de: 'Großbrief' },
+    carrier: 'Deutsche Post',
+    priceCents: 180,
+    min: [100, 70, 0.1],
+    max: [353, 250, 20],
+    maxWeightG: 500,
+    minRatioLB: 0,
+    tracked: false,
+    buwa: false,
+    onlineOnly: false
+  },
+  {
+    id: 'warensendung1000',
+    name: { en: 'Warensendung (BüWa 1000)', de: 'Warensendung (BüWa 1000)' },
+    carrier: 'Deutsche Post',
+    priceCents: 270,
+    min: [100, 70, 0.1],
+    max: [353, 250, 50],
+    maxWeightG: 1000,
+    minRatioLB: 0,
+    tracked: false,
+    buwa: true,
+    onlineOnly: false
+  },
+  {
+    id: 'maxibrief',
+    name: { en: 'Maxibrief', de: 'Maxibrief' },
+    carrier: 'Deutsche Post',
+    priceCents: 290,
+    min: [100, 70, 0.1],
+    max: [353, 250, 50],
+    maxWeightG: 1000,
+    minRatioLB: 0,
+    tracked: false,
+    buwa: false,
+    onlineOnly: false
+  },
+  {
+    id: 'warensendung2000',
+    name: { en: 'Warensendung 2000 (BüWa)', de: 'Warensendung 2000 (BüWa)' },
+    carrier: 'Deutsche Post',
+    priceCents: 355,
+    min: [100, 70, 0.1],
+    max: [353, 250, 50],
+    maxWeightG: 2000,
+    minRatioLB: 0,
+    tracked: false,
+    buwa: true,
+    onlineOnly: false
+  },
+  {
+    id: 'paeckchen_s',
+    name: { en: 'DHL Päckchen S', de: 'DHL Päckchen S' },
+    carrier: 'DHL',
+    priceCents: 419,
+    min: [150, 110, 10],
+    max: [350, 250, 100],
+    maxWeightG: 2000,
+    minRatioLB: 0,
+    tracked: false,
+    buwa: false,
+    onlineOnly: false
+  },
+  {
+    id: 'paeckchen_m',
+    name: { en: 'DHL Päckchen M', de: 'DHL Päckchen M' },
+    carrier: 'DHL',
+    priceCents: 519,
+    min: [150, 110, 10],
+    max: [600, 300, 150],
+    maxWeightG: 2000,
+    minRatioLB: 0,
+    tracked: false,
+    buwa: false,
+    onlineOnly: false
+  },
+  {
+    id: 'paket_2kg',
+    name: { en: 'DHL Paket bis 2 kg (Online)', de: 'DHL Paket bis 2 kg (Online)' },
+    carrier: 'DHL',
+    priceCents: 619,
+    min: [150, 110, 10],
+    max: [600, 300, 150],
+    maxWeightG: 2000,
+    minRatioLB: 0,
+    tracked: true,
+    buwa: false,
+    onlineOnly: true
+  },
+  {
+    id: 'paket_5kg',
+    name: { en: 'DHL Paket bis 5 kg', de: 'DHL Paket bis 5 kg' },
+    carrier: 'DHL',
+    priceCents: 769,
+    min: [150, 110, 10],
+    max: [1200, 600, 600],
+    maxWeightG: 5000,
+    minRatioLB: 0,
+    tracked: true,
+    buwa: false,
+    onlineOnly: false
+  },
+  {
+    id: 'paket_10kg',
+    name: { en: 'DHL Paket bis 10 kg', de: 'DHL Paket bis 10 kg' },
+    carrier: 'DHL',
+    priceCents: 1049,
+    min: [150, 110, 10],
+    max: [1200, 600, 600],
+    maxWeightG: 10000,
+    minRatioLB: 0,
+    tracked: true,
+    buwa: false,
+    onlineOnly: false
+  },
+  {
+    id: 'paket_20kg',
+    name: { en: 'DHL Paket bis 20 kg', de: 'DHL Paket bis 20 kg' },
+    carrier: 'DHL',
+    priceCents: 1899,
+    min: [150, 110, 10],
+    max: [1200, 600, 600],
+    maxWeightG: 20000,
+    minRatioLB: 0,
+    tracked: true,
+    buwa: false,
+    onlineOnly: false
+  },
+  {
+    id: 'paket_31_5kg',
+    name: { en: 'DHL Paket bis 31,5 kg', de: 'DHL Paket bis 31,5 kg' },
+    carrier: 'DHL',
+    priceCents: 2399,
+    min: [150, 110, 10],
+    max: [1200, 600, 600],
+    maxWeightG: 31500,
+    minRatioLB: 0,
+    tracked: true,
+    buwa: false,
+    onlineOnly: false
+  }
+];
+
+const PRESETS = {
+  lang: { l: 220, b: 110, h: 4, w: 18 },
+  c5: { l: 229, b: 162, h: 12, w: 120 },
+  c4: { l: 324, b: 229, h: 35, w: 450 },
+  packs: { l: 300, b: 200, h: 90, w: 1200 },
+  paket5: { l: 400, b: 300, h: 200, w: 3200 }
+};
+
+function normalizeDimensions(l, b, h) {
+  const nums = [Number(l), Number(b), Number(h)];
+  if (nums.some(n => !Number.isFinite(n) || n <= 0)) return null;
+  const sorted = [...nums].sort((a, c) => c - a);
+  return {
+    l: sorted[0],
+    b: sorted[1],
+    h: sorted[2],
+    rotated: sorted[0] !== nums[0] || sorted[1] !== nums[1] || sorted[2] !== nums[2]
+  };
+}
+
+function evaluateTiers(input, options = {}) {
+  const includeBuwa = options.includeBuwa !== false;
+  const trackedOnly = options.trackedOnly === true;
+  const weight = Number(input?.w);
+  const norm = normalizeDimensions(input?.l, input?.b, input?.h);
+  const valid = Boolean(norm && Number.isFinite(weight) && weight > 0);
+
+  const matching = [];
+  const excluded = [];
+
+  for (const tier of TIERS) {
+    const reasons = [];
+    if (!valid) {
+      reasons.push({ code: 'invalid' });
+    } else {
+      if (trackedOnly && !tier.tracked) reasons.push({ code: 'notTracked' });
+      if (!includeBuwa && tier.buwa) reasons.push({ code: 'noBuwa' });
+      if (norm.l < tier.min[0] || norm.b < tier.min[1] || norm.h < tier.min[2]) {
+        reasons.push({ code: 'tooSmall', min: tier.min });
+      }
+      if (norm.l > tier.max[0]) reasons.push({ code: 'tooBigL', max: tier.max[0] });
+      if (norm.b > tier.max[1]) reasons.push({ code: 'tooBigB', max: tier.max[1] });
+      if (norm.h > tier.max[2]) reasons.push({ code: 'tooBigH', max: tier.max[2] });
+      if (weight > tier.maxWeightG) reasons.push({ code: 'tooHeavy', max: tier.maxWeightG });
+      if (tier.minRatioLB > 0 && norm.l + 1e-9 < tier.minRatioLB * norm.b) {
+        reasons.push({ code: 'ratio' });
+      }
+    }
+
+    if (reasons.length === 0) {
+      matching.push({
+        tier,
+        margin: {
+          l: Math.floor((tier.max[0] - norm.l) * 10) / 10,
+          b: Math.floor((tier.max[1] - norm.b) * 10) / 10,
+          h: Math.floor((tier.max[2] - norm.h) * 10) / 10,
+          w: Math.floor((tier.maxWeightG - weight) * 10) / 10
+        }
+      });
+    } else {
+      excluded.push({ tier, reasons });
+    }
+  }
+
+  matching.sort((a, b) => a.tier.priceCents - b.tier.priceCents);
+  return {
+    valid,
+    norm,
+    weight: valid ? weight : null,
+    best: matching[0] || null,
+    matching,
+    excluded
+  };
+}
+
+function formatEur(cents) {
+  return (cents / 100).toFixed(2).replace('.', ',') + ' €';
+}
+
+function formatNumber(n) {
+  return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(1)));
+}
+
+function formatReason(reason, t) {
+  switch (reason.code) {
+    case 'invalid': return t.reasonInvalid;
+    case 'tooSmall': return `${t.reasonTooSmall} (${reason.min[0]}×${reason.min[1]}×${formatNumber(reason.min[2])} mm)`;
+    case 'tooBigL': return t.reasonTooBigL.replace('{max}', String(reason.max));
+    case 'tooBigB': return t.reasonTooBigB.replace('{max}', String(reason.max));
+    case 'tooBigH': return t.reasonTooBigH.replace('{max}', String(reason.max));
+    case 'tooHeavy': return t.reasonTooHeavy.replace('{max}', String(reason.max));
+    case 'ratio': return t.reasonRatio;
+    case 'noBuwa': return t.reasonNoBuwa;
+    case 'notTracked': return t.reasonNotTracked;
+    default: return '';
+  }
+}
+
+if (typeof document !== 'undefined') {
+  const el = id => document.getElementById(id);
+  const langKey = 'de-pfand-porto.language';
+  const stateKey = 'de-pfand-porto.state';
+  const language = el('language');
+  const dialog = document.querySelector('dialog');
+  const toast = el('toast');
+  let toastTimer = 0;
+  let undoTimer = 0;
+  let lastSnapshot = null;
+
+  function showToast(message, durationMs = 1800) {
+    if (!toast) return;
+    clearTimeout(toastTimer);
+    toast.textContent = String(message ?? '');
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      if (typeof toast.hidePopover === 'function') {
+        try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      }
+    }, durationMs);
+  }
+
+  function showErrorFallback(err) {
+    const banner = el('errorBanner');
+    if (!banner) return;
+    const text = el('errorText');
+    if (text && err?.message) text.dataset.err = err.message;
+    banner.hidden = false;
+  }
+
+  window.addEventListener('error', e => showErrorFallback(e.error));
+  window.addEventListener('unhandledrejection', e => showErrorFallback(e.reason));
+  el('recoverBtn').onclick = () => {
+    try { localStorage.removeItem(stateKey); } catch {}
+    try { localStorage.removeItem(langKey); } catch {}
+    choice = null;
+    Object.assign(state, { ...PRESETS.lang, buwa: true, tracked: false });
+    el('errorBanner').hidden = true;
+    syncInputsFromState();
+    translate();
+  };
+
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  try { choice ||= matchLanguage(localStorage.getItem(langKey)); } catch {}
+
+  const versionEl = el('version');
+  versionEl.textContent = '';
+  const relSpan = document.createElement('span');
+  relSpan.textContent = RELEASE + ' · Beta';
+  const authorSpan = document.createElement('span');
+  authorSpan.className = 'author-tag';
+  authorSpan.textContent = ' by TaiOne';
+  versionEl.append(relSpan, authorSpan);
+
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+  const state = {
+    l: PRESETS.lang.l,
+    b: PRESETS.lang.b,
+    h: PRESETS.lang.h,
+    w: PRESETS.lang.w,
+    buwa: true,
+    tracked: false
+  };
+
+  function loadInitialState() {
+    let saved = null;
+    try {
+      const raw = localStorage.getItem(stateKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.schemaVersion === 1) saved = parsed;
+      }
+    } catch {}
+    if (saved) {
+      if (Number.isFinite(Number(saved.l)) && Number(saved.l) > 0) state.l = Number(saved.l);
+      if (Number.isFinite(Number(saved.b)) && Number(saved.b) > 0) state.b = Number(saved.b);
+      if (Number.isFinite(Number(saved.h)) && Number(saved.h) > 0) state.h = Number(saved.h);
+      if (Number.isFinite(Number(saved.w)) && Number(saved.w) > 0) state.w = Number(saved.w);
+      if (typeof saved.buwa === 'boolean') state.buwa = saved.buwa;
+      if (typeof saved.tracked === 'boolean') state.tracked = saved.tracked;
+    }
+    if (location.hash && location.hash.length > 1) {
+      const hp = new URLSearchParams(location.hash.slice(1));
+      const hl = Number(hp.get('l'));
+      const hb = Number(hp.get('b'));
+      const hh = Number(hp.get('h'));
+      const hw = Number(hp.get('w'));
+      if (Number.isFinite(hl) && hl > 0 && hl <= 3000) state.l = hl;
+      if (Number.isFinite(hb) && hb > 0 && hb <= 3000) state.b = hb;
+      if (Number.isFinite(hh) && hh > 0 && hh <= 3000) state.h = hh;
+      if (Number.isFinite(hw) && hw > 0 && hw <= 50000) state.w = hw;
+      if (hp.has('buwa')) state.buwa = hp.get('buwa') === '1';
+      if (hp.has('tracked')) state.tracked = hp.get('tracked') === '1';
+    }
+  }
+
+  function persistState() {
+    try {
+      localStorage.setItem(stateKey, JSON.stringify({
+        schemaVersion: 1,
+        l: state.l,
+        b: state.b,
+        h: state.h,
+        w: state.w,
+        buwa: state.buwa,
+        tracked: state.tracked
+      }));
+    } catch {}
+  }
+
+  const PRESET_IDS = {
+    'presetLang': 'lang',
+    'presetC5': 'c5',
+    'presetC4': 'c4',
+    'presetPackS': 'packs',
+    'presetPaket5': 'paket5'
+  };
+
+  function syncInputsFromState() {
+    el('len').value = String(state.l);
+    el('wid').value = String(state.b);
+    el('hei').value = String(state.h);
+    el('wt').value = String(state.w);
+    el('toggleBuwa').setAttribute('aria-pressed', String(state.buwa));
+    el('toggleTracked').setAttribute('aria-pressed', String(state.tracked));
+    for (const [id, presetKey] of Object.entries(PRESET_IDS)) {
+      const p = PRESETS[presetKey];
+      const match = p && p.l === state.l && p.b === state.b && p.h === state.h && p.w === state.w;
+      el(id).classList.toggle('is-active', Boolean(match));
+    }
+  }
+
+  function currentLang() {
+    return choice || detectLanguage(navigator.languages, navigator.language);
+  }
+
+  function createPill(text, extraClass) {
+    const span = document.createElement('span');
+    span.className = 'pill' + (extraClass ? ' ' + extraClass : '');
+    span.textContent = text;
+    return span;
+  }
+
+  function renderRichParagraph(node, raw) {
+    node.textContent = '';
+    const parts = String(raw || '').split(/(\*\*[^*]+\*\*)/g);
+    for (const part of parts) {
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+        const strong = document.createElement('strong');
+        strong.textContent = part.slice(2, -2);
+        node.append(strong);
+      } else {
+        node.append(document.createTextNode(part));
+      }
+    }
+  }
+
+  function render() {
+    const code = currentLang();
+    const t = messages[code];
+    const res = evaluateTiers(state, { includeBuwa: state.buwa, trackedOnly: state.tracked });
+
+    const normText = res.valid
+      ? `${formatNumber(res.norm.l)} × ${formatNumber(res.norm.b)} × ${formatNumber(res.norm.h)} mm · ${formatNumber(res.weight)} g`
+      : t.reasonInvalid;
+    el('normalizedDims').textContent = normText;
+
+    const resultCard = document.querySelector('.result-card');
+    const badges = el('bestBadges');
+    badges.replaceChildren();
+
+    if (res.best) {
+      resultCard.classList.remove('is-empty');
+      const tier = res.best.tier;
+      el('bestName').textContent = tier.name[code] || tier.name.en;
+      el('bestPrice').textContent = formatEur(tier.priceCents);
+      el('bestSpecs').textContent = `Max. ${tier.max[0]} × ${tier.max[1]} × ${tier.max[2]} mm · ≤ ${tier.maxWeightG} g`;
+      badges.append(createPill(tier.tracked ? t.badgeTracked : t.badgeUntracked, tier.tracked ? 'is-tracked' : ''));
+      if (tier.buwa) badges.append(createPill(t.badgeBuwa, 'is-buwa'));
+      if (tier.onlineOnly) badges.append(createPill(t.badgeOnlineOnly, ''));
+      if (res.norm.rotated) badges.append(createPill(t.badgeRotated, ''));
+
+      const m = res.best.margin;
+      const parts = [];
+      if (m.l > 0) parts.push(`+${formatNumber(m.l)} mm L`);
+      if (m.b > 0) parts.push(`+${formatNumber(m.b)} mm B`);
+      if (m.h > 0) parts.push(`+${formatNumber(m.h)} mm H`);
+      if (m.w > 0) parts.push(`+${formatNumber(m.w)} g`);
+      el('bestHeadroom').textContent = parts.length ? t.headroomPrefix + parts.join(' · ') : t.headroomNone;
+      el('shareResult').disabled = false;
+    } else {
+      resultCard.classList.add('is-empty');
+      el('bestName').textContent = t.noMatchTitle;
+      el('bestPrice').textContent = t.noMatchPrice;
+      el('bestSpecs').textContent = t.noMatchSpecs;
+      badges.append(createPill(res.valid ? t.noMatchingList : t.reasonInvalid, 'is-warn'));
+      el('bestHeadroom').textContent = '';
+      el('shareResult').disabled = true;
+    }
+
+    const matchList = el('matchingList');
+    matchList.replaceChildren();
+    if (!res.matching.length) {
+      const emptyLi = document.createElement('li');
+      emptyLi.className = 'tier-item';
+      const emptyText = document.createElement('span');
+      emptyText.className = 'tier-sub';
+      emptyText.textContent = t.noMatchingList;
+      emptyLi.append(emptyText);
+      matchList.append(emptyLi);
+    } else {
+      res.matching.forEach((item, idx) => {
+        const li = document.createElement('li');
+        li.className = 'tier-item' + (idx === 0 ? ' is-best' : '');
+        const main = document.createElement('div');
+        main.className = 'tier-main';
+
+        const title = document.createElement('div');
+        title.className = 'tier-title';
+        const nameSpan = document.createElement('span');
+        nameSpan.textContent = item.tier.name[code] || item.tier.name.en;
+        title.append(nameSpan);
+        if (idx === 0) title.append(createPill(t.badgeBest, 'is-tracked'));
+        if (item.tier.buwa) title.append(createPill(t.badgeBuwa, 'is-buwa'));
+        if (item.tier.tracked && idx > 0) title.append(createPill(t.badgeTracked, 'is-tracked'));
+
+        const sub = document.createElement('div');
+        sub.className = 'tier-sub';
+        sub.textContent = `${item.tier.carrier} · ≤ ${item.tier.max[0]}×${item.tier.max[1]}×${item.tier.max[2]} mm · ≤ ${item.tier.maxWeightG} g`;
+
+        main.append(title, sub);
+        const price = document.createElement('div');
+        price.className = 'tier-price';
+        price.dir = 'ltr';
+        price.textContent = formatEur(item.tier.priceCents);
+        li.append(main, price);
+        matchList.append(li);
+      });
+    }
+
+    const exclList = el('excludedList');
+    exclList.replaceChildren();
+    el('excludedCount').textContent = String(res.excluded.length);
+    for (const item of res.excluded) {
+      const li = document.createElement('li');
+      li.className = 'tier-item';
+      const main = document.createElement('div');
+      main.className = 'tier-main';
+      const title = document.createElement('div');
+      title.className = 'tier-title';
+      title.textContent = item.tier.name[code] || item.tier.name.en;
+      const reason = document.createElement('div');
+      reason.className = 'tier-reason';
+      reason.textContent = item.reasons.map(r => formatReason(r, t)).filter(Boolean).join(' · ');
+      main.append(title, reason);
+      const price = document.createElement('div');
+      price.className = 'tier-price';
+      price.dir = 'ltr';
+      price.textContent = formatEur(item.tier.priceCents);
+      li.append(main, price);
+      exclList.append(li);
+    }
+  }
+
+  function translate() {
+    const code = currentLang();
+    const t = messages[code];
+    document.documentElement.lang = code;
+    document.documentElement.dir = 'ltr';
+    document.title = t.appTitle;
+    language.options[0].textContent = t.auto;
+    language.value = choice || 'auto';
+    for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (key === 'helpHowBody' || key === 'helpNotesBody') renderRichParagraph(node, t[key]);
+      else node.textContent = t[key];
+    }
+    const fb = el('feedback');
+    if (fb) {
+      const ver = typeof RELEASE === 'string' ? RELEASE : '';
+      const params = new URLSearchParams({ app: 'de-pfand-porto', v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+    render();
+  }
+
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    try {
+      if (choice) localStorage.setItem(langKey, choice);
+      else localStorage.removeItem(langKey);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+  for (const [id, key] of [['len', 'l'], ['wid', 'b'], ['hei', 'h'], ['wt', 'w']]) {
+    el(id).addEventListener('input', () => {
+      const val = Number(el(id).value);
+      state[key] = Number.isFinite(val) ? val : 0;
+      for (const [pid, presetKey] of Object.entries(PRESET_IDS)) {
+        const p = PRESETS[presetKey];
+        el(pid).classList.toggle('is-active', Boolean(p && p.l === state.l && p.b === state.b && p.h === state.h && p.w === state.w));
+      }
+      persistState();
+      render();
+    });
+  }
+
+  for (const [pid, presetKey] of Object.entries(PRESET_IDS)) {
+    el(pid).addEventListener('click', () => {
+      const p = PRESETS[presetKey];
+      if (!p) return;
+      state.l = p.l;
+      state.b = p.b;
+      state.h = p.h;
+      state.w = p.w;
+      syncInputsFromState();
+      persistState();
+      render();
+    });
+  }
+
+  el('toggleBuwa').addEventListener('click', () => {
+    state.buwa = !state.buwa;
+    syncInputsFromState();
+    persistState();
+    render();
+  });
+
+  el('toggleTracked').addEventListener('click', () => {
+    state.tracked = !state.tracked;
+    syncInputsFromState();
+    persistState();
+    render();
+  });
+
+  el('reset').addEventListener('click', () => {
+    lastSnapshot = { ...state };
+    state.l = PRESETS.lang.l;
+    state.b = PRESETS.lang.b;
+    state.h = PRESETS.lang.h;
+    state.w = PRESETS.lang.w;
+    state.buwa = true;
+    state.tracked = false;
+    syncInputsFromState();
+    persistState();
+    render();
+    const undoBtn = el('undoReset');
+    undoBtn.hidden = false;
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => { undoBtn.hidden = true; }, 5000);
+    showToast(messages[currentLang()].resetToast, 2200);
+  });
+
+  el('undoReset').addEventListener('click', () => {
+    if (!lastSnapshot) return;
+    Object.assign(state, lastSnapshot);
+    lastSnapshot = null;
+    clearTimeout(undoTimer);
+    el('undoReset').hidden = true;
+    syncInputsFromState();
+    persistState();
+    render();
+    showToast(messages[currentLang()].undoToast, 1800);
+  });
+
+  el('shareResult').addEventListener('click', async () => {
+    const code = currentLang();
+    const t = messages[code];
+    const res = evaluateTiers(state, { includeBuwa: state.buwa, trackedOnly: state.tracked });
+    if (!res.best) return;
+    const tierName = res.best.tier.name[code] || res.best.tier.name.en;
+    const price = formatEur(res.best.tier.priceCents);
+    const dims = `${formatNumber(res.norm.l)}×${formatNumber(res.norm.b)}×${formatNumber(res.norm.h)} mm, ${formatNumber(res.weight)} g`;
+    const shareHash = `#l=${formatNumber(state.l)}&b=${formatNumber(state.b)}&h=${formatNumber(state.h)}&w=${formatNumber(state.w)}&buwa=${state.buwa ? 1 : 0}&tracked=${state.tracked ? 1 : 0}`;
+    const shareUrl = location.protocol === 'file:' ? '' : `${location.origin}${location.pathname}${shareHash}`;
+    const summary = shareUrl
+      ? `${tierName} · ${price} (${dims})\n${shareUrl}`
+      : `${tierName} · ${price} (${dims})`;
+
+    if (typeof navigator.share === 'function' && location.protocol !== 'file:') {
+      try {
+        await navigator.share({ title: t.shareTitle, text: `${tierName} · ${price} (${dims})`, url: shareUrl });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.copiedToast, 1800);
+        return;
+      } catch {}
+    }
+    showToast(t.copyFallbackToast, 2200);
+  });
+
+  el('help').onclick = () => dialog.showModal();
+  document.addEventListener('keydown', e => {
+    if (e.key === '?' && !dialog.open && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+      e.preventDefault();
+      dialog.showModal();
+    }
+  });
+
+  loadInitialState();
+  syncInputsFromState();
+  translate();
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { TIERS, PRESETS, normalizeDimensions, evaluateTiers, formatEur };
+}
+</script>
+</body>
+</html>

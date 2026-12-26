@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Post &amp; DHL Porto — offline Deutsche Post &amp; DHL size and weight rate finder for Germany (Standardbrief to Paket 31.5 kg).">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Post &amp; DHL Porto (DE)">
+  <meta property="og:description" content="Match mm dimensions and gram weight to exact Deutsche Post &amp; DHL domestic postage tiers cleanly offline.">
+  <title>Post &amp; DHL Porto</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <div class="title-row">
+          <strong data-text="appTitle">Post &amp; DHL Porto</strong>
+          <span class="region-tag" dir="ltr">DE</span>
+        </div>
+        <small id="version" dir="ltr"></small>
+      </div>
+      <div class="head-controls">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <span id="errorText" data-text="runtimeError">Unexpected error occurred.</span>
+      <button id="recoverBtn" type="button" data-text="recoverAction">Reset &amp; reload</button>
+    </div>
+
+    <section class="card result-card" aria-live="polite">
+      <div class="result-top">
+        <div class="result-meta">
+          <span class="eyebrow" data-text="bestMatchLabel">Cheapest match (DE domestic)</span>
+          <h1 id="bestName">Standardbrief</h1>
+        </div>
+        <div class="price-box">
+          <output id="bestPrice" dir="ltr">0,95 €</output>
+        </div>
+      </div>
+      <div id="bestSpecs" class="specs-line" dir="ltr">Max. 235 × 125 × 5 mm · ≤ 20 g</div>
+      <div id="bestBadges" class="badge-row"></div>
+      <div id="bestHeadroom" class="headroom-line"></div>
+      <div class="result-actions">
+        <button id="shareResult" type="button" class="primary-btn" data-text="shareResult">Copy / share rate</button>
+      </div>
+    </section>
+
+    <section class="card input-card" aria-labelledby="dimsHeading">
+      <h2 id="dimsHeading" class="sr-only" data-text="dimsHeading">Dimensions and weight</h2>
+      <div class="dims-grid">
+        <label class="field" for="len">
+          <span class="field-label" data-text="labelLength">Length (mm)</span>
+          <input id="len" type="number" inputmode="decimal" min="1" max="3000" step="1" value="220">
+        </label>
+        <label class="field" for="wid">
+          <span class="field-label" data-text="labelWidth">Width (mm)</span>
+          <input id="wid" type="number" inputmode="decimal" min="1" max="3000" step="1" value="110">
+        </label>
+        <label class="field" for="hei">
+          <span class="field-label" data-text="labelHeight">Height (mm)</span>
+          <input id="hei" type="number" inputmode="decimal" min="0.1" max="3000" step="0.5" value="4">
+        </label>
+        <label class="field" for="wt">
+          <span class="field-label" data-text="labelWeight">Weight (g)</span>
+          <input id="wt" type="number" inputmode="decimal" min="1" max="50000" step="1" value="18">
+        </label>
+      </div>
+
+      <div class="presets-wrap">
+        <span class="presets-label" data-text="presetsLabel">Quick formats</span>
+        <div class="presets-row" role="group" aria-label="Quick formats">
+          <button id="presetLang" type="button" class="chip" data-preset="lang">DIN Lang</button>
+          <button id="presetC5" type="button" class="chip" data-preset="c5">DIN C5</button>
+          <button id="presetC4" type="button" class="chip" data-preset="c4">DIN C4</button>
+          <button id="presetPackS" type="button" class="chip" data-preset="packs" data-text="presetPackS">Päckchen S</button>
+          <button id="presetPaket5" type="button" class="chip" data-preset="paket5" data-text="presetPaket5">Paket 5 kg</button>
+        </div>
+      </div>
+
+      <div class="filters-row">
+        <button id="toggleBuwa" type="button" class="toggle-btn" aria-pressed="true" data-text="filterBuwa">Include Warensendung (BüWa)</button>
+        <button id="toggleTracked" type="button" class="toggle-btn" aria-pressed="false" data-text="filterTracked">Tracked &amp; insured only</button>
+        <div class="reset-group">
+          <button id="reset" type="button" class="ghost-btn" data-text="clear">Reset</button>
+          <button id="undoReset" type="button" class="undo-btn" hidden data-text="undo">Undo</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card tiers-card" aria-labelledby="tiersHeading">
+      <div class="tiers-header">
+        <h2 id="tiersHeading" data-text="matchingTitle">Matching tiers</h2>
+        <span id="normalizedDims" class="dims-pill" dir="ltr">220 × 110 × 4 mm · 18 g</span>
+      </div>
+      <ul id="matchingList" class="tier-list"></ul>
+      <details id="otherTiers">
+        <summary><span data-text="excludedTitle">Why smaller or other tiers do not apply</span> (<span id="excludedCount">0</span>)</summary>
+        <ul id="excludedList" class="tier-list muted-list"></ul>
+      </details>
+    </section>
+
+    <p class="disclaimer" data-text="disclaimer"></p>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <section class="help-section">
+      <h3 data-text="helpScopeTitle">Applicable region &amp; tariffs</h3>
+      <p data-text="helpScopeBody"></p>
+      <h3 data-text="helpHowTitle">How matching works</h3>
+      <p data-text="helpHowBody"></p>
+      <h3 data-text="helpNotesTitle">Important distinctions</h3>
+      <p data-text="helpNotesBody"></p>
+      <p class="help-disclaimer" data-text="disclaimer"></p>
+    </section>
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="de-pfand-porto.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <p><a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Explore other tools by TaiOne ↗</a></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=de-pfand-porto&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+</body>
+</html>
