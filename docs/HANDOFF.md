@@ -44,3 +44,5 @@ node ../webapp-kit/tools/stability-smoke.mjs de-pfand-porto
   - 線上 Pages 驗證：`https://peterkuo.github.io/de-pfand-porto/` `index.html` / `version.js` / `offline.html` HTTP 200 且版號 `v001` 一致。
 - 已知限制：本機 `gh` CLI token 具 `repo` scope 但未含 `workflow` scope，故首版未推送 `.github/workflows/verify.yml`（Pages 採 `main` 根目錄靜態部署，不影響線上運作）。
 - 待實機確認：iOS Safari / Android Chrome 加入主畫面與真實操作，以及 2027 年起 Deutsche Post / DHL 資費若調整時更新 `app.js` 的 `TIERS` 常數表；轉正式版前依 `PERSONA-QA.md` 進行黑盒驗貨與補齊 18 語系（若適用）。
+
+- 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
